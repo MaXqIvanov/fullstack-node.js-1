@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: url_checker_db_prod
+    environment:
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+    ports:
+      - '${DATABASE_PORT}:5432'
+    volumes:
+      - pgdata_prod:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+    restart: always
+
+  backend:
+    build:
+      context: ./nestjs
+      dockerfile: Dockerfile
+    container_name: url_checker_backend_prod
+    ports:
+      - '${PORT}:3020'
+    environment:
+      - NODE_ENV=production
+      - PORT=3020
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - CORS_ORIGIN=${CORS_ORIGIN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: always
+
+  frontend-app:
+    build:
+      context: ./nuxtjs
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    container_name: frontend-app
+    environment:
+      APP_VERSION: DEFAULT
+    networks:
+      - app-network
+    restart: always
+
+volumes:
+  pgdata_prod:
+
+networks:
+  app-network:
+    driver: bridge

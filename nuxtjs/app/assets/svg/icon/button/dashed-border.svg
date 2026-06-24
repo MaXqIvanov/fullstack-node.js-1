@@ -1,0 +1,24 @@
+<svg
+  width="100%"
+  height="100%"
+  preserveAspectRatio="none"
+  viewBox="0 0 242 86"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <g style="mix-blend-mode: soft-light" opacity="0.58">
+    <rect
+      x="1"
+      y="1"
+      width="240"
+      height="84"
+      rx="15"
+      ry="15"
+      stroke="white"
+      stroke-width="2"
+      stroke-linejoin="round"
+      stroke-dasharray="10 10"
+      style="rx: var(--rx, 15); ry: var(--ry, 15);"
+    />
+  </g>
+</svg>
